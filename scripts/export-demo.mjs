@@ -9,7 +9,8 @@
  * Run from the repo root: node scripts/export-demo.mjs
  */
 import { execSync } from "node:child_process";
-import { cpSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
+import { publishDemo } from "./publish-demo.mjs";
 
 const APP_JSON = "apps/mobile/app.json";
 const original = readFileSync(APP_JSON, "utf8");
@@ -36,17 +37,5 @@ try {
   writeFileSync(APP_JSON, original);
 }
 
-rmSync("public/demo", { recursive: true, force: true });
-cpSync("apps/mobile/dist-demo", "public/demo", { recursive: true });
-
-// The exported font catalog ships every weight; the app loads six. Trim the rest.
-const KEEP =
-  /nunito\/(400Regular|600SemiBold|700Bold)\/|fraunces\/(500Medium|600SemiBold|600SemiBold_Italic)\//;
-for (const family of ["nunito", "fraunces"]) {
-  const dir = `public/demo/assets/__node_modules/@expo-google-fonts/${family}`;
-  for (const entry of execSync(`ls ${dir}`).toString().trim().split("\n")) {
-    if (!KEEP.test(`${family}/${entry}/`)) rmSync(`${dir}/${entry}`, { recursive: true });
-  }
-}
-
+publishDemo("apps/mobile/dist-demo", "public/demo");
 console.log("Demo exported to public/demo");
