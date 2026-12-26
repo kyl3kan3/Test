@@ -17,6 +17,7 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm check-lockstep
+      - run: node --test scripts/publish-demo.test.mjs
       - run: pnpm lint
       - run: pnpm typecheck
       - name: API tests (Neon test branch)
